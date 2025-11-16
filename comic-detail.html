@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comic Details - ComicVerse Hub</title>
+  <meta name="description" content="View detailed information about this comic book including synopsis, creator information, and pricing.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="index.html" class="logo">ComicVerse Hub</a>
+        
+        <nav class="nav">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="browse.html" class="nav-link">Browse Comics</a>
+          <a href="cart.html" class="cart-icon">
+            🛒
+            <span class="cart-badge" style="display: none;">0</span>
+          </a>
+        </nav>
+        
+        <button class="mobile-menu-btn">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="section">
+    <div class="container">
+      <a href="browse.html" class="btn btn-outline mb-lg">← Back to Browse</a>
+      
+      <div id="comic-detail"></div>
+      
+      <!-- Related Comics -->
+      <div id="related-section" class="mt-lg" style="display: none;">
+        <h2 class="section-title mb-md">You May Also Like</h2>
+        <div class="comic-grid" id="related-comics"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 ComicVerse Hub. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="./js/comics.js"></script>
+  <script src="./js/cart.js"></script>
+  <script src="./js/main.js"></script>
+  <script>
+    function initDetailPage() {
+      const comicId = getUrlParameter('id');
+      const comic = comics.find(c => c.id === comicId);
+      
+      if (!comic) {
+        document.getElementById('comic-detail').innerHTML = `
+          <div class="empty-state">
+            <h1 class="section-title">Comic Not Found</h1>
+            <p class="text-muted mb-md">The comic you're looking for doesn't exist.</p>
+            <a href="browse.html" class="btn btn-primary">Browse Comics</a>
+          </div>
+        `;
+        return;
+      }
+      
+      // Update page title
+      document.title = `${comic.title} - ComicVerse Hub`;
+      
+      // Render comic details
+      document.getElementById('comic-detail').innerHTML = `
+        <div class="detail-grid">
+          <div>
+            <img src="${comic.cover}" alt="${comic.title}" class="detail-image">
+          </div>
+          
+          <div class="detail-info">
+            <div>
+              <div class="comic-publisher mb-sm">${comic.publisher}</div>
+              <h1 class="section-title mb-sm">${comic.title}</h1>
+              <div class="comic-genres mb-md">
+                ${comic.genre.map(genre => `<span class="genre-badge">${genre}</span>`).join('')}
+              </div>
+            </div>
+            
+            <div>
+              <p class="mb-md" style="font-size: 1.125rem; line-height: 1.8;">${comic.description}</p>
+              
+              <div class="detail-meta">
+                <div class="meta-item">
+                  <span class="meta-icon">✍️</span>
+                  <span><strong>Writer:</strong> ${comic.writer}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-icon">🎨</span>
+                  <span><strong>Artist:</strong> ${comic.artist}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-icon">📅</span>
+                  <span><strong>Release Date:</strong> ${formatDate(comic.releaseDate)}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div style="border-top: 1px solid var(--color-border); padding-top: var(--spacing-md);">
+              <div class="flex items-center gap-sm mb-md">
+                <span class="comic-price" style="font-size: 2.5rem;">${formatPrice(comic.price)}</span>
+                <span class="text-muted">USD</span>
+              </div>
+              
+              <button class="btn btn-primary btn-lg" style="width: 100%; font-size: 1.125rem;" 
+                      onclick="cart.addItem(${JSON.stringify(comic).replace(/"/g, '&quot;')})">
+                🛒 Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Render related comics
+      const relatedComics = comics.filter(c => 
+        c.id !== comic.id && 
+        (c.publisher === comic.publisher || c.character === comic.character)
+      ).slice(0, 4);
+      
+      if (relatedComics.length > 0) {
+        document.getElementById('related-section').style.display = 'block';
+        renderComicsGrid(relatedComics, 'related-comics');
+      }
+    }
+  </script>
+</body>
+</html>

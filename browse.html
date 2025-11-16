@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Comics - ComicVerse Hub</title>
+  <meta name="description" content="Browse our complete collection of comic books. Filter by publisher, genre, and sort by price or title.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="index.html" class="logo">ComicVerse Hub</a>
+        
+        <nav class="nav">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="browse.html" class="nav-link">Browse Comics</a>
+          <a href="cart.html" class="cart-icon">
+            🛒
+            <span class="cart-badge" style="display: none;">0</span>
+          </a>
+        </nav>
+        
+        <button class="mobile-menu-btn">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title mb-lg">Browse Comics</h1>
+
+      <!-- Filters -->
+      <div class="filter-section">
+        <div class="filter-grid">
+          <div class="filter-group">
+            <label for="publisher-filter">Publisher</label>
+            <select id="publisher-filter" class="filter-select">
+              <option value="all">All Publishers</option>
+              <option value="DC Comics">DC Comics</option>
+              <option value="Marvel Comics">Marvel Comics</option>
+              <option value="Image Comics">Image Comics</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="genre-filter">Genre</label>
+            <select id="genre-filter" class="filter-select">
+              <option value="all">All Genres</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="sort-filter">Sort By</label>
+            <select id="sort-filter" class="filter-select">
+              <option value="title-asc">Title (A-Z)</option>
+              <option value="title-desc">Title (Z-A)</option>
+              <option value="price-low">Price (Low-High)</option>
+              <option value="price-high">Price (High-Low)</option>
+              <option value="date-new">Newest First</option>
+              <option value="date-old">Oldest First</option>
+            </select>
+          </div>
+
+          <div class="filter-group" style="display: flex; align-items: flex-end;">
+            <button id="reset-filters" class="btn btn-outline" style="width: 100%;">Reset Filters</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="mb-md">
+        <p class="text-muted" id="results-count"></p>
+      </div>
+
+      <!-- Comics Grid -->
+      <div class="comic-grid" id="comics-grid"></div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 ComicVerse Hub. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="./js/comics.js"></script>
+  <script src="./js/cart.js"></script>
+  <script src="./js/main.js"></script>
+  <script>
+    function initBrowsePage() {
+      let filteredComics = [...comics];
+      
+      // Populate genre filter
+      const allGenres = new Set();
+      comics.forEach(comic => comic.genre.forEach(g => allGenres.add(g)));
+      const genreFilter = document.getElementById('genre-filter');
+      Array.from(allGenres).sort().forEach(genre => {
+        const option = document.createElement('option');
+        option.value = genre;
+        option.textContent = genre;
+        genreFilter.appendChild(option);
+      });
+      
+      // Check URL parameters
+      const urlPublisher = getUrlParameter('publisher');
+      if (urlPublisher) {
+        document.getElementById('publisher-filter').value = urlPublisher;
+      }
+      
+      function applyFilters() {
+        const publisher = document.getElementById('publisher-filter').value;
+        const genre = document.getElementById('genre-filter').value;
+        const sort = document.getElementById('sort-filter').value;
+        
+        // Filter
+        filteredComics = comics.filter(comic => {
+          const publisherMatch = publisher === 'all' || comic.publisher === publisher;
+          const genreMatch = genre === 'all' || comic.genre.includes(genre);
+          return publisherMatch && genreMatch;
+        });
+        
+        // Sort
+        switch(sort) {
+          case 'title-asc':
+            filteredComics.sort((a, b) => a.title.localeCompare(b.title));
+            break;
+          case 'title-desc':
+            filteredComics.sort((a, b) => b.title.localeCompare(a.title));
+            break;
+          case 'price-low':
+            filteredComics.sort((a, b) => a.price - b.price);
+            break;
+          case 'price-high':
+            filteredComics.sort((a, b) => b.price - a.price);
+            break;
+          case 'date-new':
+            filteredComics.sort((a, b) => new Date(b.releaseDate) - new Date(a.releaseDate));
+            break;
+          case 'date-old':
+            filteredComics.sort((a, b) => new Date(a.releaseDate) - new Date(b.releaseDate));
+            break;
+        }
+        
+        // Update results count
+        document.getElementById('results-count').textContent = 
+          `Showing ${filteredComics.length} comic${filteredComics.length !== 1 ? 's' : ''}`;
+        
+        // Render
+        renderComicsGrid(filteredComics, 'comics-grid');
+      }
+      
+      // Event listeners
+      document.getElementById('publisher-filter').addEventListener('change', applyFilters);
+      document.getElementById('genre-filter').addEventListener('change', applyFilters);
+      document.getElementById('sort-filter').addEventListener('change', applyFilters);
+      
+      document.getElementById('reset-filters').addEventListener('click', () => {
+        document.getElementById('publisher-filter').value = 'all';
+        document.getElementById('genre-filter').value = 'all';
+        document.getElementById('sort-filter').value = 'title-asc';
+        window.history.pushState({}, '', 'browse.html');
+        applyFilters();
+      });
+      
+      // Initial render
+      applyFilters();
+    }
+  </script>
+</body>
+</html>

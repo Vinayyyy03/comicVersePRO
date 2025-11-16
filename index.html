@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComicVerse Hub - Your Premier Comic Book Store</title>
+  <meta name="description" content="Browse and purchase the best comic books from DC, Marvel, and more. Featuring Batman, Joker, Deadpool, Spider-Man, and your favorite heroes.">
+  <meta name="keywords" content="comics, comic books, Batman, Spider-Man, Deadpool, Marvel, DC Comics, superhero comics">
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="ComicVerse Hub - Your Premier Comic Book Store">
+  <meta property="og:description" content="Browse and purchase the best comic books from DC, Marvel, and more.">
+  <meta property="og:type" content="website">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="index.html" class="logo">ComicVerse Hub</a>
+        
+        <nav class="nav">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="browse.html" class="nav-link">Browse Comics</a>
+          <a href="cart.html" class="cart-icon">
+            🛒
+            <span class="cart-badge" style="display: none;">0</span>
+          </a>
+        </nav>
+        
+        <button class="mobile-menu-btn">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-bg" id="hero-bg" style="background-image: url('./images/hero-batman.jpg')"></div>
+    <div class="hero-overlay"></div>
+    
+    <div class="container">
+      <div class="hero-content">
+        <h1 class="hero-title">
+          Welcome to <span class="text-primary">ComicVerse</span>
+        </h1>
+        <p class="hero-subtitle">
+          Your ultimate destination for legendary comics from DC, Marvel, and beyond
+        </p>
+        <div class="hero-buttons">
+          <a href="browse.html" class="btn btn-primary btn-lg">Browse Collection</a>
+          <a href="comic-detail.html?id=001" class="btn btn-outline btn-lg">View Featured</a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="carousel-controls" id="carousel-controls"></div>
+  </section>
+
+  <!-- Popular Comics -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Popular This Month</h2>
+        <a href="browse.html" class="btn btn-outline">View All</a>
+      </div>
+      <div class="comic-grid" id="popular-comics"></div>
+    </div>
+  </section>
+
+  <!-- DC Comics -->
+  <section class="section" style="background-color: var(--color-muted);">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">DC Universe</h2>
+        <a href="browse.html?publisher=DC Comics" class="btn btn-outline">View All DC</a>
+      </div>
+      <div class="comic-grid" id="dc-comics"></div>
+    </div>
+  </section>
+
+  <!-- Marvel Comics -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Marvel Universe</h2>
+        <a href="browse.html?publisher=Marvel Comics" class="btn btn-outline">View All Marvel</a>
+      </div>
+      <div class="comic-grid" id="marvel-comics"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 ComicVerse Hub. All rights reserved.</p>
+      <p class="mt-sm">Your premier destination for comic books</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="./js/comics.js"></script>
+  <script src="./js/cart.js"></script>
+  <script src="./js/main.js"></script>
+  <script>
+    function initHomePage() {
+      // Render popular comics
+      const popularComics = comics.filter(comic => comic.popular).slice(0, 4);
+      renderComicsGrid(popularComics, 'popular-comics');
+      
+      // Render DC comics
+      const dcComics = comics.filter(comic => comic.publisher === 'DC Comics').slice(0, 4);
+      renderComicsGrid(dcComics, 'dc-comics');
+      
+      // Render Marvel comics
+      const marvelComics = comics.filter(comic => comic.publisher === 'Marvel Comics').slice(0, 4);
+      renderComicsGrid(marvelComics, 'marvel-comics');
+      
+      // Initialize carousel
+      const featuredComics = comics.filter(comic => comic.featured);
+      let currentSlide = 0;
+      
+      const carouselControls = document.getElementById('carousel-controls');
+      carouselControls.innerHTML = featuredComics.map((_, index) => 
+        `<button class="carousel-dot ${index === 0 ? 'active' : ''}" data-slide="${index}"></button>`
+      ).join('');
+      
+      const heroBg = document.getElementById('hero-bg');
+      
+      function updateSlide(index) {
+        currentSlide = index;
+        // Update dots
+        document.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+          dot.classList.toggle('active', i === index);
+        });
+      }
+      
+      // Carousel controls
+      document.querySelectorAll('.carousel-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          updateSlide(parseInt(dot.dataset.slide));
+        });
+      });
+      
+      // Auto-rotate carousel
+      setInterval(() => {
+        currentSlide = (currentSlide + 1) % featuredComics.length;
+        updateSlide(currentSlide);
+      }, 5000);
+    }
+  </script>
+</body>
+</html>
